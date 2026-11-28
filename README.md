@@ -11,8 +11,8 @@
 | **Student Name** | Muhammad Ibrahim Shahbaz |
 | **SAP ID / Roll No** | `70176505` |
 | **Section** | `B` |
-| **GitHub Username** | `mianibrahim336` |
-| **Repository URL** | https://github.com/mianibrahim336/AI101-ML-Assignment-70176505 |
+| **GitHub Username** | `mainibrahim336-create` |
+| **Repository URL** | https://github.com/mainibrahim336-create/AI101-ML-Assignment-70176505 |
 | **Graded Tasks Attempted** | **A1** (Pool A), **B1** (Pool B), **C2** (Pool C) |
 | **Bonus (All 9 Tasks)** | No (3 graded tasks) |
 | **Random Seed** | `42` |
