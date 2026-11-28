@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{url}
 \usepackage{hyperref}
 
@@ -40,24 +41,25 @@ Table~\ref{tab:a1_stats} summarises the dataset structure and split sizes. The t
 \centering
 \caption{Dataset Summary and Split Statistics (Task A1)}
 \label{tab:a1_stats}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{ll}
 \toprule
 \textbf{Property} & \textbf{Observed Value} \\
 \midrule
 Total Samples & 569 (0 missing, 0 duplicates) \\
-Input Features & 30 numeric (10 properties $\times$ mean/se/worst) \\
-Malignant ($y=1$) & 212 (37.26\%) \\
-Benign ($y=0$) & 357 (62.74\%) \\
-Train / Test Split & 455 (170 mal / 285 ben) / 114 (42 mal / 72 ben) \\
+Input Features & 30 numeric (10 props $\times$ mean/se/worst) \\
+Malignant / Benign & 212 (37.26\%) / 357 (62.74\%) \\
+Train / Test Split & 455 (170 mal, 285 ben) / 114 (42 mal, 72 ben) \\
 Pairs with $|r|>0.90$ & 21 pairs (max $r = 0.9979$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{a1_eda_distribution_correlation.png}
-\caption{Class balance ($n=569$) and correlation heatmap across the 10 mean nucleus features.}
+\includegraphics[width=0.98\linewidth]{a1_eda_distribution_correlation.png}
+\caption{Class balance ($n=569$) and correlation heatmap of the 10 mean features.}
 \label{fig:a1_eda}
 \end{figure}
 
@@ -73,23 +75,20 @@ Table~\ref{tab:a1_params} lists the hyperparameter search ranges, optimal values
 
 \begin{table}[htbp]
 \centering
-\caption{5-Fold Stratified CV Tuning Settings and Scores (Training Set)}
+\caption{5-Fold Stratified CV Tuning Settings (Training Set)}
 \label{tab:a1_params}
 \footnotesize
-\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llll}
 \toprule
 \textbf{Model} & \textbf{Search Grid $\rightarrow$ Best} & \textbf{CV AUC} & \textbf{CV F1} \\
 \midrule
-LogReg & $C \in \{0.01..100\}$ $\rightarrow$ $C=1.0$ & $0.9958\pm0.0047$ & $0.9640\pm0.0207$ \\
-SVM-RBF & $C \in \{0.1..50\}, \gamma \in \{\text{sc}, 0.01, 0.001\}$ & $0.9954\pm0.0053$ & $0.9669\pm0.0157$ \\
- & $\rightarrow C=10.0, \gamma=0.01$ & & \\
-RF & $n \in \{100,200,300\}, d \in \{\text{N},5,10\}$ & $0.9890\pm0.0068$ & $0.9519\pm0.0207$ \\
- & $\rightarrow n=100, d=10, \text{split}=2$ & & \\
-GBM & $n \in \{100,200\}, \eta \in \{0.05,0.1\}, d \in \{2,3\}$ & $0.9933\pm0.0054$ & $0.9645\pm0.0118$ \\
- & $\rightarrow n=200, \eta=0.1, d=2$ & & \\
+LogReg & $C \in \{0.01..100\} \rightarrow C=1.0$ & $0.9958\pm.005$ & $0.964\pm.021$ \\
+SVM-RBF & $C \in \{0.1..50\}, \gamma \rightarrow 10.0, 0.01$ & $0.9954\pm.005$ & $0.967\pm.016$ \\
+RF & $n \in \{100..300\}, d \rightarrow 100, 10$ & $0.9890\pm.007$ & $0.952\pm.021$ \\
+GBM & $n \in \{100,200\}, \eta, d \rightarrow 200, .1, 2$ & $0.9933\pm.005$ & $0.965\pm.012$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \section{Results and Analysis}
