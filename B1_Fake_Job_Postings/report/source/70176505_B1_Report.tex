@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{url}
 \usepackage{hyperref}
 
@@ -41,18 +42,19 @@ Table~\ref{tab:b1_stats} and Fig.~\ref{fig:b1_eda} summarise the missingness pro
 \caption{Dataset Summary and Split Sizes (Task B1)}
 \label{tab:b1_stats}
 \footnotesize
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{ll}
 \toprule
 \textbf{Property} & \textbf{Observed Value} \\
 \midrule
 Total Postings & 17,880 (17 raw input columns) \\
-Fraudulent ($y=1$) / Real ($y=0$) & 866 (4.84\%) / 17,014 (95.16\%) \\
-Top Missing Columns & \texttt{salary\_range} 83.96\%, \texttt{department} 64.58\% \\
-Fraud Rate (Logo=0 vs.\ Logo=1) & 15.93\% (583/3,660) vs.\ 1.99\% (283/14,220) \\
-Word Count Median (Real vs.\ Fraud) & 355.0 vs.\ 224.5 (mean 379.9 vs.\ 282.7) \\
-Train / Val / Test Split & 12,516 (606) / 2,682 (130) / 2,682 (130 fraud) \\
+Fraudulent / Real & 866 (4.84\%) / 17,014 (95.16\%) \\
+Top Missing Cols & \texttt{salary\_range} 83.96\%, \texttt{department} 64.58\% \\
+Fraud (Logo 0 vs.\ 1) & 15.93\% (583/3,660) vs.\ 1.99\% (283/14,220) \\
+Words Median (R vs.\ F) & 355.0 vs.\ 224.5 (mean 379.9 vs.\ 282.7) \\
+Train / Val / Test & 12,516 (606) / 2,682 (130) / 2,682 (130 fraud) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[htbp]
