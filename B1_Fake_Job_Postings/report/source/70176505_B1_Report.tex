@@ -1,0 +1,158 @@
+\documentclass[conference,a4paper,10pt]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+
+\graphicspath{{../../figures/}{./}}
+
+\title{Task B1: Detecting Fraudulent Job Postings Using Mixed Tabular and Text Features}
+
+\author{
+\IEEEauthorblockN{Muhammad Ibrahim Shahbaz}
+\IEEEauthorblockA{
+SAP ID / Roll No: 70176505 \quad|\quad Section: B\\
+Department of Intelligent Systems, The University of Lahore\\
+Introduction to Artificial Intelligence (AI-101) --- Fall 2026\\
+GitHub: \url{https://github.com/<username>/AI101-ML-Assignment-70176505}
+}
+}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Online job boards facilitate rapid hiring at scale, yet expose job seekers to fraudulent postings aimed at identity theft or advance-fee scams. Because deceptive listings differ in both structured metadata (e.g., absent company logos or profiles) and free-text phrasing, reliable detection requires combining tabular and textual modalities without data leakage. In this work, we evaluate three classifiers inside a unified \texttt{ColumnTransformer} pipeline on the EMSCAD dataset and perform a mandatory ablation study across structured-only, text-only, and combined features. Our main finding is that a balanced Linear SVM combining structured metadata and TF-IDF bi-grams achieves 0.9466 PR-AUC and 0.8724 fraud F1, outperforming text-only (+0.0278 PR-AUC) and structured-only (+0.5194 PR-AUC) models.
+
+\section{Problem Statement}
+Given a job advertisement record $\mathbf{x} = (\mathbf{x}_{\text{struct}}, \mathbf{x}_{\text{text}})$ comprising categorical attributes, binary flags, missingness indicators, text-length statistics, and concatenated free text, the task is to predict $y \in \{0, 1\}$, where $y=1$ denotes a \textit{fraudulent} posting and $y=0$ denotes a legitimate posting. This is a supervised imbalanced binary classification problem evaluated primarily via fraud-class \textbf{F1-score} and \textbf{PR-AUC}, alongside Precision, Recall, and ROC-AUC. Severe class imbalance (4.84\% fraud) renders plain accuracy uninformative.
+
+\section{Dataset Used}
+We use the \textit{Real or Fake Job Posting Prediction} (EMSCAD) dataset from Kaggle (\texttt{shivamb/real-or-fake-fake-jobposting-prediction}; CC0 Public Domain) \cite{vidros2017,kaggle_emscad}, originally compiled by Vidros et al.\ (2017). It contains 17,880 job postings across 18 columns: free text (\texttt{title}, \texttt{company\_profile}, \texttt{description}, \texttt{requirements}, \texttt{benefits}), categorical attributes (\texttt{employment\_type}, \texttt{required\_experience}, \texttt{required\_education}, \texttt{industry}, \texttt{function}, \texttt{location}, \texttt{department}), \texttt{salary\_range}, binary flags (\texttt{telecommuting}, \texttt{has\_company\_logo}, \texttt{has\_questions}), and target \texttt{fraudulent}. We drop \texttt{job\_id}, extract the country prefix from \texttt{location}, compute 10 row-level missingness indicators and 5 text-length/word-count features, and strip HTML tags/URLs from concatenated text.
+
+\section{Dataset Statistics}
+Table~\ref{tab:b1_stats} and Fig.~\ref{fig:b1_eda} summarise the missingness profile, class balance, fraud rates by metadata, and text word counts. Postings without a company logo exhibit an 8$\times$ higher fraud rate (15.93\% vs.\ 1.99%), and fraudulent ads are substantially shorter (median 224.5 vs.\ 355.0 words).
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset Summary and Split Sizes (Task B1)}
+\label{tab:b1_stats}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+\textbf{Property} & \textbf{Observed Value} \\
+\midrule
+Total Postings & 17,880 (17 raw input columns) \\
+Fraudulent ($y=1$) / Real ($y=0$) & 866 (4.84\%) / 17,014 (95.16\%) \\
+Top Missing Columns & \texttt{salary\_range} 83.96\%, \texttt{department} 64.58\% \\
+Fraud Rate (Logo=0 vs.\ Logo=1) & 15.93\% (583/3,660) vs.\ 1.99\% (283/14,220) \\
+Word Count Median (Real vs.\ Fraud) & 355.0 vs.\ 224.5 (mean 379.9 vs.\ 282.7) \\
+Train / Val / Test Split & 12,516 (606) / 2,682 (130) / 2,682 (130 fraud) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{b1_eda_overview.png}
+\caption{Exploratory overview: missingness percentage, fraud rate by employment type, and text word-count distribution by class.}
+\label{fig:b1_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We compare three supervised classifiers suited for high-dimensional sparse mixed inputs: (1)~\textbf{Logistic Regression}, (2)~\textbf{Linear SVM (\texttt{LinearSVC})}, and (3)~\textbf{LightGBM}. All models use \texttt{class\_weight="balanced"} to counter the $\approx 20:1$ real-to-fraud ratio.
+
+\subsection{Data Split Approach and Leakage Prevention}
+We use a stratified 70/15/15 train/validation/test split (\texttt{random\_state=42}). All stateful transformers---\texttt{SimpleImputer(median)} and \texttt{StandardScaler} for 18 numeric/missingness/length features, \texttt{OneHotEncoder(max\_categories=15)} for 6 categoricals, and \texttt{TfidfVectorizer(ngram\_range=(1,2), max\_features=20000, min\_df=3, sublinear\_tf=True)} for text---are wrapped inside \texttt{ColumnTransformer} and fitted strictly on the training split. Hyperparameters and decision thresholds (maximizing fraud F1) are selected on the validation split; the test set is evaluated once.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:b1_params} documents the validation search ranges, selected hyperparameters, and validation PR-AUC/F1.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation Tuning Settings and Scores (Task B1)}
+\label{tab:b1_params}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Model} & \textbf{Search Range $\rightarrow$ Selected} & \textbf{Thresh.} & \textbf{Val PR-AUC / F1} \\
+\midrule
+LogReg & $C \in \{0.5,1,3,5\} \rightarrow C=5.0$ & 0.6249 & 0.9523 / 0.8839 \\
+Linear SVM & $C \in \{0.1,0.5,1,2\} \rightarrow C=1.0$ & 0.1874 & 0.9641 / 0.9113 \\
+LightGBM & $n \in \{200,400\}, \eta \in \{0.05,0.1\}$ & 0.4197 & 0.9603 / 0.9150 \\
+ & $\rightarrow n=400, \eta=0.05, L=31$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Test-Set Comparison and Mandatory Ablation}
+Table~\ref{tab:b1_results} compares all models on combined features, and Table~\ref{tab:b1_ablation} reports the mandatory modality ablation for \textbf{Linear SVM} (Fig.~\ref{fig:b1_pr}). Linear SVM achieves the highest PR-AUC (0.9466) with 0.9381 precision and only 7 false positives out of 2,552 real test postings, while LightGBM achieves the highest F1 (0.8780) and Logistic Regression achieves the highest recall (0.9000).
+
+\begin{table}[htbp]
+\centering
+\caption{Held-Out Test-Set Results ($n=2,682$, 130 Fraud)}
+\label{tab:b1_results}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Majority (All Real) & 0.9515 & 0.0000 & 0.0000 & 0.0000 & --- & --- \\
+Linear SVM & 0.9884 & \textbf{0.9381} & 0.8154 & 0.8724 & \textbf{0.9466} & 0.9912 \\
+LightGBM & \textbf{0.9888} & 0.9310 & 0.8308 & \textbf{0.8780} & 0.9278 & 0.9918 \\
+Logistic Regression & 0.9866 & 0.8357 & \textbf{0.9000} & 0.8667 & 0.9405 & \textbf{0.9921} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Mandatory Modality Ablation on Test Set (Linear SVM)}
+\label{tab:b1_ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Modality} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Structured Only & 0.3842 & 0.6000 & 0.4685 & 0.4272 & 0.9235 \\
+Text Only (TF-IDF) & 0.8760 & 0.8154 & 0.8446 & 0.9188 & 0.9836 \\
+Combined & \textbf{0.9381} & \textbf{0.8154} & \textbf{0.8724} & \textbf{0.9466} & \textbf{0.9912} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{b1_pr_curve_confusion_matrix.png}
+\caption{Test-set Precision--Recall curves (left) and confusion matrix of Linear SVM (right; 106 TP, 7 FP, 24 FN).}
+\label{fig:b1_pr}
+\end{figure}
+
+\subsection{Analysis Questions}
+\textbf{Why accuracy is misleading:} A trivial classifier that always predicts ``real'' achieves \textbf{95.15\%} test accuracy while catching 0\% of scams ($\text{F1}=0.0000$). PR-AUC and fraud F1 directly measure minority-class precision--recall performance.
+
+\textbf{Value of combining modalities:} Combining structured and text features beats Text Only by \textbf{+0.0278 PR-AUC} ($0.9188 \rightarrow 0.9466$) and \textbf{+0.0278 F1} ($0.8446 \rightarrow 0.8724$), primarily by boosting precision from 0.8760 to 0.9381, and beats Structured Only by +0.5194 PR-AUC.
+
+\textbf{Indicative features and false positives:} Logistic Regression assigns highest fraud weights to structured categories \texttt{industry\_Oil \& Energy} ($+2.382$), \texttt{country\_Missing} ($+2.118$), \texttt{industry\_Accounting} ($+2.094$), and \texttt{function\_Administrative} ($+1.277$), and text tokens \texttt{accion} ($+4.313$), \texttt{link} ($+4.260$), \texttt{aptitude staffing} ($+3.757$), \texttt{money} ($+3.576$), \texttt{url} ($+3.424$), \texttt{earn} ($+3.269$), and \texttt{data entry} ($+2.904$). Among the 7 test false positives for Linear SVM, \textit{``Accounting Clerk \$15/hr''} (score 0.662) lacked a logo and company profile while mentioning hourly accounting pay; \textit{``Order Entry Ninja''} (score 0.541) omitted its logo/profile and contained raw XML formatting artifacts; and \textit{``Desenvolvedor Web''} (score 0.271) was written in Portuguese with an embedded \texttt{\#URL\_} token. \textit{Limitations:} Bag-of-words TF-IDF cannot verify external URLs or company identities.
+
+\section{Conclusion}
+Combining structured metadata (missingness indicators, logo flags, and categorical features) with TF-IDF uni-/bi-grams inside a leak-free \texttt{ColumnTransformer} achieves 0.9466 PR-AUC (Linear SVM) and 0.8780 F1 (LightGBM) on EMSCAD. Modality fusion improves precision by +6.21 percentage points over text alone. Future work should explore pretrained multilingual sentence embeddings and domain verification of external links.
+
+\section*{AI Use Disclosure}
+I used Google Antigravity (Gemini) for structuring the \texttt{ColumnTransformer} preprocessing pipeline, validation threshold selection, modality ablation loop, and LaTeX report formatting. The following parts were generated or substantially assisted by AI: boilerplate notebook cells and report layout in \texttt{B1\_Fake\_Job\_Postings/}. I verified this content by running the notebook top-to-bottom on the EMSCAD dataset, checking leakage prevention (fitting all transformers on \texttt{X\_train} only), and verifying all tables, figures, and false-positive examples against notebook outputs. All experiments, results, and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{vidros2017} S.~Vidros, C.~Kolias, G.~Kambourakis, and L.~Akoglu, ``Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset,'' \textit{Future Internet}, vol.~9, no.~1, p.~6, 2017.
+\bibitem{kaggle_emscad} Kaggle EMSCAD Dataset: \url{https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction}.
+\bibitem{pedregosa2011} F.~Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' \textit{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
