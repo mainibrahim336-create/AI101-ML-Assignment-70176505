@@ -21,12 +21,20 @@
 
 | Pool | Task ID & Title | Notebook | Report Source (`.tex`) | Report PDF | Dataset Info |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Pool A** (Numerical) | **A1:** Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [70176505_A1_Report.tex](A1_Breast_Cancer_Diagnosis/report/source/70176505_A1_Report.tex) | `A1_Breast_Cancer_Diagnosis/report/70176505_A1_Report.pdf` | [data/README.md](A1_Breast_Cancer_Diagnosis/data/README.md) |
-| **Pool B** (Numerical + Text) | **B1:** Fake Job Postings | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [70176505_B1_Report.tex](B1_Fake_Job_Postings/report/source/70176505_B1_Report.tex) | `B1_Fake_Job_Postings/report/70176505_B1_Report.pdf` | [data/README.md](B1_Fake_Job_Postings/data/README.md) |
-| **Pool C** (Seq2Seq) | **C2:** BBC News Summarisation (XSum) | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70176505_C2_Report.tex](C2_News_Summarisation/report/source/70176505_C2_Report.tex) | `C2_News_Summarisation/report/70176505_C2_Report.pdf` | [data/README.md](C2_News_Summarisation/data/README.md) |
+| **Pool A** (Numerical) | **A1:** Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer_Diagnosis/A1_notebook.ipynb) | [70176505_A1_Report.tex](A1_Breast_Cancer_Diagnosis/report/source/70176505_A1_Report.tex) | [70176505_A1_Report.pdf](A1_Breast_Cancer_Diagnosis/report/70176505_A1_Report.pdf) | [data/README.md](A1_Breast_Cancer_Diagnosis/data/README.md) |
+| **Pool B** (Numerical + Text) | **B1:** Fake Job Postings | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [70176505_B1_Report.tex](B1_Fake_Job_Postings/report/source/70176505_B1_Report.tex) | [70176505_B1_Report.pdf](B1_Fake_Job_Postings/report/70176505_B1_Report.pdf) | [data/README.md](B1_Fake_Job_Postings/data/README.md) |
+| **Pool C** (Seq2Seq) | **C2:** BBC News Summarisation (XSum) | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70176505_C2_Report.tex](C2_News_Summarisation/report/source/70176505_C2_Report.tex) | [70176505_C2_Report.pdf](C2_News_Summarisation/report/70176505_C2_Report.pdf) | [data/README.md](C2_News_Summarisation/data/README.md) |
 
 * **AI Use Disclosure:** [AI_DISCLOSURE.md](AI_DISCLOSURE.md)
 * **Dependencies:** [requirements.txt](requirements.txt)
+
+## Summary of Executed Results
+
+| Task | Best Model | Key Held-Out Test Metrics | Hardware |
+| :--- | :--- | :--- | :--- |
+| **A1** | SVM (RBF, $C=10, \gamma=0.01$) | Acc: `0.9825`, Recall: `0.9524`, F1: `0.9756`, ROC-AUC: `0.9960` | Local CPU |
+| **B1** | Linear SVM ($C=1.0$, combined) | PR-AUC: `0.9466`, F1: `0.8724`, ROC-AUC: `0.9912` (LightGBM F1: `0.8780`) | Local CPU |
+| **C2** | `t5-small` (3 epochs, beam=4) | ROUGE-1: `28.46`, ROUGE-2: `7.87`, ROUGE-L: `21.89` | Tesla T4 GPU |
 
 ---
 
