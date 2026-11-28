@@ -8,12 +8,9 @@ venv/
 env/
 
 # Datasets & large files (> 50 MB) — per assignment rule 5.7
-data/
-*/data/*.csv
-*/data/*.zip
-*/data/*.json
-*/data/*.parquet
+*/data/*
 !*/data/README.md
+*.zip
 *.pt
 *.pth
 *.h5
