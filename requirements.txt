@@ -1,0 +1,26 @@
+# Core Data Science & Visualization
+numpy>=1.26.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+scikit-learn>=1.4.0
+scipy>=1.11.0
+
+# Gradient Boosting (Pool B)
+lightgbm>=4.3.0
+
+# Jupyter Notebook Execution
+jupyter>=1.0.0
+ipykernel>=6.29.0
+nbconvert>=7.16.0
+nbformat>=5.10.0
+
+# Deep Learning & Seq2Seq (Pool C)
+torch>=2.2.0
+transformers>=4.40.0
+datasets>=2.18.0
+evaluate>=0.4.1
+rouge-score>=0.1.2
+accelerate>=0.29.0
+sentencepiece>=0.2.0
+nltk>=3.8.1

@@ -1,0 +1,41 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+venv/
+.venv/
+env/
+
+# Datasets & large files (> 50 MB) — per assignment rule 5.7
+data/
+*/data/*.csv
+*/data/*.zip
+*/data/*.json
+*/data/*.parquet
+!*/data/README.md
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.bin
+*.safetensors
+checkpoints/
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
